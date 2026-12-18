@@ -11,7 +11,8 @@
 assets/*
 !assets/.gitkeep
 !assets/cap-config.js
-!cap-invisible.js
+!assets/cap-invisible.js
+!assets/cap-auto.js
 
 # ==========================================
 # RAPPORTS D'AUDIT DE SÉCURITÉ & SBOM (TRIVY)

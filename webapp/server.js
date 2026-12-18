@@ -10,22 +10,26 @@ const CAP_INTERNAL_URL = process.env.CAP_INTERNAL_URL;
 const CAP_SITE_KEY = process.env.CAP_SITE_KEY;
 const CAP_SECRET = process.env.CAP_SECRET;
 
-app.get('/', (req, res) => {
+function renderHtmlPage(filename, res) {
   const nonce = crypto.randomBytes(16).toString('base64');
 
   res.setHeader(
     'Content-Security-Policy',
     `default-src 'self'; script-src 'self' 'nonce-${nonce}' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; connect-src 'self'; style-src 'self' 'nonce-${nonce}'; img-src 'self' data:; frame-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'self';`
-    
   );
 
-  let html = fs.readFileSync(path.join(__dirname, 'public', 'index.html'), 'utf8');
-  html = html.replace('<VOTRE_SITE_KEY>', CAP_SITE_KEY);
+  let html = fs.readFileSync(path.join(__dirname, 'public', filename), 'utf8');
+  html = html.replaceAll('<VOTRE_SITE_KEY>', CAP_SITE_KEY);
   html = html.replaceAll('<CSP_NONCE>', nonce);
 
   res.setHeader('Content-Type', 'text/html; charset=UTF-8');
   res.send(html);
-});
+}
+
+app.get('/', (req, res) => renderHtmlPage('index.html', res));
+app.get('/action.html', (req, res) => renderHtmlPage('action.html', res));
+app.get('/automatique.html', (req, res) => renderHtmlPage('automatique.html', res));
+app.get('/invisible.html', (req, res) => renderHtmlPage('invisible.html', res));
 
 app.post('/contact', async (req, res) => {
   const { nom, email, message, 'cap-token': token } = req.body;

@@ -1,0 +1,42 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://w3.org">
+<html lang="fr">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <title>Contact - Mode Automatique</title>
+  <script type="text/javascript" src="/cap/assets/cap-config.js" data-nonce="<CSP_NONCE>" nonce="<CSP_NONCE>"></script>
+  <script type="text/javascript" src="/cap/assets/widget.js" nonce="<CSP_NONCE>"></script>
+  <script type="text/javascript" src="/cap/assets/cap-auto.js" nonce="<CSP_NONCE>"></script>
+</head>
+<body>
+  <p><a href="/">&laquo; Retour au choix des modes</a></p>
+  <h1>Formulaire de contact — Mode 2 : Automatique</h1>
+
+  <form id="contact-form" action="/contact" method="POST">
+    <table border="0" cellpadding="6">
+      <tr>
+        <td><label for="nom">Nom :</label></td>
+        <td><input type="text" id="nom" name="nom" size="30"></td>
+      </tr>
+      <tr>
+        <td><label for="email">Email :</label></td>
+        <td><input type="text" id="email" name="email" size="30"></td>
+      </tr>
+      <tr>
+        <td valign="top"><label for="message">Message :</label></td>
+        <td><textarea id="message" name="message" rows="5" cols="32"></textarea></td>
+      </tr>
+      <tr>
+        <td>&nbsp;</td>
+        <td>
+          <!-- Le widget est présent mais déclenché automatiquement par cap-auto.js lors du submit -->
+          <cap-widget id="cap-widget" data-cap-api-endpoint="/cap/<VOTRE_SITE_KEY>/"></cap-widget>
+        </td>
+      </tr>
+      <tr>
+        <td>&nbsp;</td>
+        <td><input type="submit" id="submit-btn" value="Envoyer le message"></td>
+      </tr>
+    </table>
+  </form>
+</body>
+</html>
