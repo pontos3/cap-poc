@@ -35,18 +35,42 @@ L'API Web Crypto et WebAssembly utilisées par Cap pour calculer la preuve de tr
 
 ```text
 cap-poc/
-├── .env                        # Variables d'environnement (ADMIN_KEY, CAP_SITE_KEY, CAP_SECRET)
-├── docker-compose.yml          # Orchestration des 4 services (valkey, capd, webapp, gateway)
-├── Readme.md                   # Documentation complète du POC
-├── apache/
-│   ├── Dockerfile              # Image httpd:2.4-alpine avec OpenSSL, mod_ssl, mod_proxy, mod_rewrite
-│   └── httpd-vhosts.conf       # Redirection HTTP->HTTPS, exposition des assets et séparation des VHosts
-└── webapp/
-    ├── Dockerfile              # Image Node.js 22 Alpine
-    ├── package.json            # Dépendance Express
-    ├── server.js               # Serveur web et vérification /siteverify auprès de capd
+├── .dockerignore                  # Filtre global du contexte de build Docker
+├── .env                           # Variables locales valorisées (non versionné)
+├── .env.example                   # Modèle de configuration (CAP_VERSION, ADMIN_KEY, etc.)
+├── .gitignore                     # Exclusion des secrets, binaires téléchargés et rapports
+├── docker-compose.yml             # Stack complète (valkey, capd, webapp, gateway, profil security Trivy)
+├── fetch-cap-assets.sh            # Script CI/CD : télécharge les versions épinglées + génère le SBOM CycloneDX
+├── Readme.md                      # Documentation complète de déploiement, architecture et exploitation
+│
+├── apache/                        # Reverse Proxy HTTPS (Ports 80 -> 443)
+│   ├── Dockerfile                 # Image httpd Alpine + OpenSSL (certificat SAN auto-signé)
+│   └── httpd-vhosts.conf          # VirtualHosts séparés (mondomaine.localhost vs monadmin.localhost)
+│
+├── assets/                        # Répertoire statique monté dans Apache (/cap/assets/)
+│   ├── .gitkeep                   # Maintient le dossier vide dans Git
+│   ├── cap-config.js              # Déclaration des URLs .wasm et propagation du nonce CSP
+│   ├── cap-auto.js                # Orchestration JS du mode automatique (déclenchement au submit)
+│   ├── cap-invisible.js           # Orchestration JS du mode invisible (API new Cap())
+│   ├── widget.js                  # [Téléchargé par CI/CD] Composant <cap-widget>
+│   ├── cap_wasm_bg.wasm           # [Téléchargé par CI/CD] Solveur WebAssembly SHA-256
+│   ├── hashwx.wasm                # [Téléchargé par CI/CD] Solveur WebAssembly HashWX
+│   └── sbom.cdx.json              # [Généré par script] SBOM CycloneDX 1.5 des assets front
+│
+├── security-reports/              # Sortie de l'audit Trivy (docker compose --profile security)
+│   ├── .gitkeep                   # Maintient le dossier vide dans Git
+│   ├── sbom-capd-<version>.cdx.json # [Généré par Trivy] SBOM de l'image Docker capd
+│   └── sbom-assets.cdx.json       # [Généré par Trivy] SBOM du répertoire assets
+│
+└── webapp/                        # Application Web (Formulaires HTML 4.01 + Validation serveur)
+    ├── Dockerfile                 # Image Node.js 22 Alpine
+    ├── package.json               # Dépendances Express
+    ├── server.js                  # Génération du nonce CSP dynamique, routage HTML et appel /siteverify
     └── public/
-        └── index.html          # Formulaire de contact en HTML 4.01 Strict (widget 100% local)
+        ├── index.html             # Page d'accueil avec liens vers les 3 modes de protection
+        ├── action.html            # Mode 1 : Widget standard avec action de l'utilisateur
+        ├── automatique.html       # Mode 2 : Déclenchement automatique à la soumission
+        └── invisible.html         # Mode 3 : Vérification silencieuse en arrière-plan
 ```
 
 ---
