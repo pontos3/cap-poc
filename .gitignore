@@ -1,0 +1,48 @@
+# ==========================================
+# SECRETS & VARIABLES D'ENVIRONNEMENT
+# ==========================================
+.env
+.env.*
+!.env.example
+
+# ==========================================
+# ASSETS STATIQUES (VALORISÉS PAR CI/CD)
+# ==========================================
+assets/*
+!assets/.gitkeep
+!assets/cap-config.js
+
+# ==========================================
+# RAPPORTS D'AUDIT DE SÉCURITÉ & SBOM (TRIVY)
+# ==========================================
+security-reports/*
+!security-reports/.gitkeep
+*.cdx.json
+*.spdx.json
+
+# ==========================================
+# CERTIFICATS SSL/TLS LOCAUX
+# ==========================================
+*.pem
+*.key
+*.crt
+*.csr
+apache/ssl/
+
+# ==========================================
+# DÉPENDANCES & FICHIERS NODE.JS (WEBAPP)
+# ==========================================
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# ==========================================
+# SYSTÈME & ÉDITEURS
+# ==========================================
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo

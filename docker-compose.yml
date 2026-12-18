@@ -1,0 +1,94 @@
+services:
+  valkey:
+    image: valkey/valkey:9-alpine
+    restart: unless-stopped
+    command: valkey-server --save 60 1 --loglevel warning --maxmemory-policy noeviction
+    volumes:
+      - valkey-data:/data
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    networks:
+      - cap-internal
+
+  capd:
+    image: tiago2/cap:${CAP_VERSION}
+    restart: unless-stopped
+    expose:
+      - "3000"
+    environment:
+      - ADMIN_KEY=${ADMIN_KEY}
+      - VALKEY_URL=redis://valkey:6379
+    volumes:
+      - cap-data:/usr/src/app/data
+    depends_on:
+      valkey:
+        condition: service_healthy
+    networks:
+      - cap-internal
+      - proxy-net
+
+  webapp:
+    build: ./webapp
+    restart: unless-stopped
+    expose:
+      - "4000"
+    environment:
+      - CAP_INTERNAL_URL=http://capd:3000
+      - CAP_SITE_KEY=${CAP_SITE_KEY}
+      - CAP_SECRET=${CAP_SECRET}
+    depends_on:
+      - capd
+    networks:
+      - proxy-net
+
+  gateway:
+    build: ./apache
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./assets:/usr/local/apache2/htdocs/cap-assets:ro
+    depends_on:
+      - capd
+      - webapp
+    networks:
+      - proxy-net
+
+  security-audit:
+    image: aquasec/trivy:latest
+    profiles:
+      - security
+    environment:
+      - CAP_VERSION=${CAP_VERSION}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./assets:/audit/assets:ro
+      - ./security-reports:/audit/reports
+      - trivy-cache:/root/.cache/
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -e
+        echo "=== 1. Génération des SBOM CycloneDX (Cap v${CAP_VERSION}) ==="
+        trivy image --format cyclonedx --output /audit/reports/sbom-capd-${CAP_VERSION}.cdx.json tiago2/cap:${CAP_VERSION}
+        trivy fs --format cyclonedx --output /audit/reports/sbom-assets.cdx.json /audit/assets
+
+        echo "=== 2. Validation des CVE (Échec si HIGH ou CRITICAL non corrigée) ==="
+        trivy image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 tiago2/cap:${CAP_VERSION}
+        trivy fs --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 /audit/assets
+
+        echo "=== Audit réussi pour Cap ${CAP_VERSION} ! ==="
+
+volumes:
+  valkey-data:
+  cap-data:
+  trivy-cache:
+
+networks:
+  cap-internal:
+    internal: true
+  proxy-net:
