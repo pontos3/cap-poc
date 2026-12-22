@@ -15,6 +15,7 @@ RUN sed -i \
     -e 's/^#\(LoadModule proxy_http_module modules\/mod_proxy_http.so\)/\1/' \
     -e 's/^#\(LoadModule rewrite_module modules\/mod_rewrite.so\)/\1/' \
     -e 's/^#\(LoadModule headers_module modules\/mod_headers.so\)/\1/' \
+    -e 's/^#\(LoadModule remoteip_module modules\/mod_remoteip.so\)/\1/' \    
     /usr/local/apache2/conf/httpd.conf
 
 RUN echo "Listen 443" >> /usr/local/apache2/conf/httpd.conf && \
